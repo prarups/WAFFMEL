@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WALFFMELLO</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300;400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Custom Variables and Colors for WhatsApp Theme */
+        :root {
+            --whatsapp: #25D366;
+            --whatsapp-dark: #128C7E;
+            --whatsapp-light: #DCF8C6;
+            --bs-body-bg: #f8f9fa; 
+            --bs-primary: var(--whatsapp-dark);
+            --bs-success: var(--whatsapp);
+        }
+
+        body { font-family: 'Nunito', sans-serif; }
+        .fredoka { font-family: 'Fredoka', sans-serif; }
+        
+        /* Utility Classes from Tailwind (approximations) */
+        .shadow-whatsapp { box-shadow: 0 0.5rem 1rem rgba(37, 211, 102, 0.3) !important; }
+        .text-whatsapp-dark { color: var(--whatsapp-dark) !important; }
+        .bg-whatsapp-light-subtle { background-color: rgba(220, 248, 198, 0.3) !important; }
+
+        /* Hide scrollbar */
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+
+        /* Navbar Customization */
+        .navbar-custom {
+            background-color: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(8px);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        
+        /* Category Button Custom Theming */
+        .category-btn { transition: all 0.3s; }
+        .category-btn.active-Cakes { background-color: #ec4899; border-color: #ec4899; color: white; box-shadow: 0 0.5rem 1rem rgba(236, 72, 153, 0.3); transform: scale(1.05); }
+        .category-btn.active-Beverages { background-color: #3b82f6; border-color: #3b82f6; color: white; box-shadow: 0 0.5rem 1rem rgba(59, 130, 246, 0.3); transform: scale(1.05); }
+        .category-btn.active-Add-ons { background-color: #a855f7; border-color: #a855f7; color: white; box-shadow: 0 0.5rem 1rem rgba(168, 85, 247, 0.3); transform: scale(1.05); }
+        .category-btn.active-Fries { background-color: #f97316; border-color: #f97316; color: white; box-shadow: 0 0.5rem 1rem rgba(249, 115, 22, 0.3); transform: scale(1.05); }
+        .category-btn.active-Ice { background-color: #f43f5e; border-color: #f43f5e; color: white; box-shadow: 0 0.5rem 1rem rgba(244, 63, 94, 0.3); transform: scale(1.05); }
+        
+        /* Card Image Overlay */
+        .card-img-overlay-bottom {
+            position: absolute;
+            bottom: 0.75rem;
+            right: 0.75rem;
+            background-color: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(4px);
+            padding: 0.25rem 0.75rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            border: 1px solid #f8f9fa;
+        }
+
+        /* Category Color Text Helpers */
+        .text-theme-Cakes { color: #ec4899 !important; }
+        .text-theme-Beverages { color: #3b82f6 !important; }
+        .text-theme-Add-ons { color: #a855f7 !important; }
+        .text-theme-Fries { color: #f97316 !important; }
+        .text-theme-Ice { color: #f43f5e !important; }
+
+        /* FIX: Mobile Overlap Issue */
+        @media (max-width: 991.98px) {
+            /* This adds necessary spacing under the sticky-top navbar on small screens */
+            #menu-header {
+                padding-top: 85px !important; 
+            }
+        }
+    </style>
+</head>
+<body class="bg-body-bg text-gray-900">
+    <div id="root">
+        
+        <nav class="navbar navbar-expand sticky-top navbar-custom py-3">
+            <div class="container-fluid container-xl px-4">
+                <a class="navbar-brand d-flex align-items-center gap-2" href="#" onclick="showMenuPage()">
+                    <div class="bg-dark p-2 rounded-3 text-white shadow">
+                        <i class="bi bi-cup-hot-fill" style="font-size: 20px;"></i>
+                    </div>
+                    <div>
+                        <h1 class="fredoka fs-5 fw-bold mb-0 lh-1">WALFFMELLO</h1>
+                        <span class="text-muted" style="font-size: 10px;">PREMIUM EXPERIENCE</span>
+                    </div>
+                </a>
+
+                <div id="desktop-search-container" class="d-none d-md-flex flex-grow-1 mx-5" style="max-width: 400px;">
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-0"><i class="bi bi-search text-muted"></i></span>
+                        <input type="text" id="desktopSearchInput" class="form-control bg-light border-0" placeholder="Search for cakes, beverages..." aria-label="Search" oninput="handleSearch(this.value)">
+                        <button class="btn btn-light border-0 text-muted d-none" id="clearDesktopSearchBtn" onclick="clearSearch()"><i class="bi bi-x-lg"></i></button>
+                    </div>
+                </div>
+
+                <button class="btn btn-light shadow-sm position-relative p-2" type="button" onclick="showOrderPage()">
+                    <i class="bi bi-bag-fill text-muted" style="font-size: 20px;"></i>
+                    <span id="cartItemCountBadge" class="position-absolute top-0 start-100 translate-middle badge rounded-circle bg-danger fs-6 fw-bold" style="font-size: 10px; padding: 5px 8px; animation: pulse 1s infinite;" hidden>0</span>
+                </button>
+            </div>
+        </nav>
+        
+        <div id="menu-page-container">
+            <div id="menu-header" class="container-fluid container-xl px-4 pt-3 pb-3 bg-white navbar-custom">
+                <div class="d-md-none mb-3">
+                    <div class="input-group">
+                        <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
+                        <input type="text" id="mobileSearchInput" class="form-control bg-white border-start-0" placeholder="What are you craving?" aria-label="Search" oninput="handleSearch(this.value)">
+                        <button class="btn btn-white border-start-0 text-muted d-none" id="clearMobileSearchBtn" onclick="clearSearch()"><i class="bi bi-x-lg"></i></button>
+                    </div>
+                </div>
+
+                <div id="category-tabs" class="d-flex flex-wrap gap-2 pb-2 overflow-x-auto no-scrollbar">
+                    </div>
+            </div>
+
+            <main class="container-fluid container-xl px-4 py-5">
+                <div class="mb-4">
+                    <h2 id="menu-title" class="fredoka fs-3 fw-bold text-dark"></h2>
+                </div>
+                
+                <div id="menu-items-container" class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-4 g-4">
+                    </div>
+
+                <div id="no-items-message" class="text-center py-5 bg-white rounded-4 border border-dashed border-gray-300 d-none mt-5">
+                    <div class="d-inline-block p-3 bg-light rounded-circle mb-3">
+                        <i class="bi bi-search" style="font-size: 2rem; color: #adb5bd;"></i>
+                    </div>
+                    <p class="text-muted fs-5 fw-medium">No yummy items found.</p>
+                    <button onclick="clearSearch()" class="btn btn-link text-whatsapp-dark fw-bold">Show all menu</button>
+                </div>
+            </main>
+        </div>
+
+
+        <div id="order-page-container" class="d-none container-fluid container-xl px-4 py-5">
+            <h2 class="fredoka fs-3 fw-bold text-dark mb-4">
+                <button class="btn btn-light btn-sm me-3" onclick="showMenuPage()">
+                    <i class="bi bi-arrow-left"></i>
+                </button>
+                <i class="bi bi-bag-check-fill me-2 text-whatsapp-dark"></i> Your Order Summary
+            </h2>
+
+            <div class="row">
+                <div class="col-lg-7">
+                    <div class="card rounded-4 shadow-sm p-4 mb-4">
+                        <h5 class="fw-bold mb-3 border-bottom pb-2">Items in Your Cart (<span id="order-item-count">0</span>)</h5>
+                        <div id="order-items-list" class="overflow-y-auto" style="max-height: 60vh;">
+                            </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-5">
+                    <div class="card rounded-4 shadow-sm p-4 bg-light">
+                        <h5 class="fw-bold mb-3 border-bottom pb-2">Checkout Details</h5>
+                        <div class="d-flex justify-content-between align-items-end mb-4 pb-3 border-bottom border-dashed">
+                            <span class="text-muted fw-medium fs-5">Total Amount</span>
+                            <span id="order-total-amount" class="fredoka fs-2 fw-black text-dark">₹0</span>
+                        </div>
+
+                        <form id="checkout-form">
+                            <div class="mb-3">
+                                <label for="userName" class="form-label text-muted fw-bold small text-uppercase">Name</label>
+                                <input type="text" class="form-control form-control-lg rounded-3" id="userName" required placeholder="John Doe">
+                            </div>
+                            <div class="mb-3">
+                                <label for="userContact" class="form-label text-muted fw-bold small text-uppercase">Contact (10 digits)</label>
+                                <input type="tel" class="form-control form-control-lg rounded-3" id="userContact" required placeholder="9876543210" pattern="[0-9]{10}">
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="form-label text-muted fw-bold small text-uppercase">Dining Preference</label>
+                                <div class="d-flex gap-3">
+                                    <input type="radio" class="btn-check" name="orderType" id="takeaway" value="Takeaway" checked>
+                                    <label class="btn btn-outline-success fw-bold flex-fill rounded-3 py-3" for="takeaway">Takeaway</label>
+
+                                    <input type="radio" class="btn-check" name="orderType" id="dineIn" value="Table Booking">
+                                    <label class="btn btn-outline-success fw-bold flex-fill rounded-3 py-3" for="dineIn">Dine-in</label>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn btn-success btn-lg w-100 fw-bold py-3 shadow-whatsapp" style="background: linear-gradient(to right, var(--whatsapp-dark), var(--whatsapp));">
+                                <i class="bi bi-whatsapp me-2"></i> Confirm & Send Order to WhatsApp
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="floating-cart-btn" class="fixed-bottom d-md-none p-3 d-none" style="z-index: 1040;">
+            <div class="mx-auto" style="max-width: 400px;">
+                <button onclick="showOrderPage()" class="btn btn-lg w-100 text-white fw-bold py-3 shadow-whatsapp" style="background: linear-gradient(to right, var(--whatsapp-dark), var(--whatsapp));">
+                    <span class="d-flex justify-content-between align-items-center">
+                        <span class="d-flex align-items-center gap-2"><i class="bi bi-bag-fill"></i> View Order</span>
+                        <span id="floatingCartItemCount" class="badge rounded-pill bg-white text-dark fw-bolder">0 Items</span>
+                    </span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js" integrity="sha384-I7E8VVD/ismYTF4ySywLUPQGjW2K+8p2T5c3e0Mv5p02vD6l0F6E5Z6Gz0x9GgB" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.min.js" integrity="sha384-0pUGZvbkm6XF6g58sXjEE/TqG8Y7xK6S4Uu4A6zV8x4jL1UqM4eD2yE7eXlG0S5R" crossorigin="anonymous"></script>
+
+    <script>
+        // ==========================================
+        // CONSTANTS & DATA
+        // ==========================================
+
+        const CATEGORIES = [
+            "Cakes", "Beverages", "Add-ons", "Fries & Sides", "Ice Creams"
+        ];
+
+        const CATEGORY_THEMES = {
+            "Cakes": { bg: "bg-pink-500", text: "text-theme-Cakes", btn: "btn-danger", border: "border-pink" },
+            "Beverages": { bg: "bg-blue-500", text: "text-theme-Beverages", btn: "btn-primary", border: "border-blue" },
+            "Add-ons": { bg: "bg-purple-500", text: "text-theme-Add-ons", btn: "btn-secondary", border: "border-purple" },
+            "Fries & Sides": { bg: "bg-orange-500", text: "text-theme-Fries", btn: "btn-warning", border: "border-orange" },
+            "Ice Creams": { bg: "bg-rose-500", text: "text-theme-Ice", btn: "btn-danger", border: "border-rose" },
+            "default": { bg: "bg-dark", text: "text-dark", btn: "btn-dark", border: "border-dark" }
+        };
+
+        const MENU_ITEMS = [
+            // Cakes
+            { id: 'c1', name: 'Almond Brownie', category: 'Cakes', variants: [{ label: 'Single Layer', price: 360 }, { label: 'Double Layer', price: 600 }] },
+            { id: 'c2', name: 'Cream N Cookie', category: 'Cakes', variants: [{ label: 'Single Layer', price: 320 }, { label: 'Double Layer', price: 520 }] },
+            { id: 'c3', name: 'Triple Attack', category: 'Cakes', variants: [{ label: 'Single Layer', price: 320 }, { label: 'Double Layer', price: 520 }] },
+            { id: 'c4', name: 'Berry Redvelvet', category: 'Cakes', variants: [{ label: 'Single Layer', price: 350 }, { label: 'Double Layer', price: 550 }] },
+            // Beverages
+            { id: 'b1', name: 'Classic Vanilla', category: 'Beverages', price: 130 },
+            { id: 'b2', name: 'Nutella Frappe', category: 'Beverages', price: 150 },
+            { id: 'b3', name: 'Dark Choco Tempt', category: 'Beverages', price: 150 },
+            { id: 'b4', name: 'Belgium Chocolate', category: 'Beverages', price: 150 },
+            { id: 'b5', name: 'Kitkat Blend', category: 'Beverages', price: 140 },
+            { id: 'b6', name: 'Cookie Cream Frappe', category: 'Beverages', price: 150 },
+            { id: 'b7', name: 'Signature Cold Coffee', category: 'Beverages', price: 130 },
+            { id: 'b8', name: 'Choco Butterscotch', category: 'Beverages', price: 140 },
+            { id: 'b9', name: 'Triple Choco Delight', category: 'Beverages', price: 170 },
+            { id: 'b10', name: 'Nutty Hazel', category: 'Beverages', price: 160 },
+            { id: 'b11', name: 'Cheese Cream Strawberry', category: 'Beverages', price: 160 },
+            { id: 'b12', name: 'Blueberry Fusion', category: 'Beverages', price: 160 },
+            { id: 'b13', name: 'Caramel Suit', category: 'Beverages', price: 150 },
+            // Add-ons
+            { id: 'a1', name: 'Ice Cream', category: 'Add-ons', price: 40 },
+            { id: 'a2', name: 'Extra Filling', category: 'Add-ons', price: 30 },
+            { id: 'a3', name: 'Nutella', category: 'Add-ons', price: 40 },
+            { id: 'a4', name: 'Kitkat', category: 'Add-ons', price: 30 },
+            { id: 'a5', name: 'Almonds', category: 'Add-ons', price: 20 },
+            { id: 'a6', name: 'Oreo', category: 'Add-ons', price: 30 },
+            // Fries & Sides
+            { id: 'f1', name: 'Classic Salted Fries', category: 'Fries & Sides', variants: [{ label: 'Regular', price: 79 }, { label: 'Medium', price: 119 }, { label: 'Large', price: 139 }] },
+            { id: 'f2', name: 'Mexican Cheesy Fries', category: 'Fries & Sides', variants: [{ label: 'Regular', price: 94 }, { label: 'Medium', price: 129 }, { label: 'Large', price: 149 }] },
+            { id: 'f3', name: 'Piri Piri Fries', category: 'Fries & Sides', variants: [{ label: 'Regular', price: 94 }, { label: 'Medium', price: 129 }, { label: 'Large', price: 149 }] },
+            { id: 'f4', name: 'Jalapeno Cheese Poppers (6pc)', category: 'Fries & Sides', price: 109 },
+            { id: 'f5', name: 'Cheese Corn Tots (6pc)', category: 'Fries & Sides', price: 109 },
+            { id: 'f6', name: 'Loaded Finger Sticks (6pc)', category: 'Fries & Sides', price: 129 },
+            // Ice Creams
+            { id: 'i1', name: 'Vintage Vanilla', category: 'Ice Creams', variants: [{ label: 'Regular (100gm)', price: 95 }, { label: 'Large (150gm)', price: 140 }, { label: 'Sundae', price: 160 }] },
+            { id: 'i2', name: 'Belgium Chocolate', category: 'Ice Creams', variants: [{ label: 'Regular (100gm)', price: 110 }, { label: 'Large (150gm)', price: 155 }, { label: 'Sundae', price: 175 }] },
+            { id: 'i3', name: 'Butterscotch Bounty', category: 'Ice Creams', variants: [{ label: 'Regular (100gm)', price: 105 }, { label: 'Large (150gm)', price: 150 }, { label: 'Sundae', price: 170 }] },
+            { id: 'i4', name: "Cookies 'N' Cream", category: 'Ice Creams', variants: [{ label: 'Regular (100gm)', price: 110 }, { label: 'Large (150gm)', price: 155 }, { label: 'Sundae', price: 175 }] },
+            { id: 'i5', name: 'Tutti Fruity Orange', category: 'Ice Creams', variants: [{ label: 'Regular (100gm)', price: 105 }, { label: 'Large (150gm)', price: 150 }, { label: 'Sundae', price: 170 }] },
+            { id: 'i6', name: 'Choco Brownie', category: 'Ice Creams', variants: [{ label: 'Regular (100gm)', price: 115 }, { label: 'Large (150gm)', price: 160 }, { label: 'Sundae', price: 180 }] },
+            { id: 'i7', name: 'Black Currant', category: 'Ice Creams', variants: [{ label: 'Regular (100gm)', price: 110 }, { label: 'Large (150gm)', price: 155 }, { label: 'Sundae', price: 175 }] },
+            { id: 'i8', name: 'Alphonso Mango', category: 'Ice Creams', variants: [{ label: 'Regular (100gm)', price: 110 }, { label: 'Large (150gm)', price: 155 }, { label: 'Sundae', price: 175 }] },
+            { id: 'i9', name: 'Musk Melon', category: 'Ice Creams', variants: [{ label: 'Regular (100gm)', price: 120 }, { label: 'Large (150gm)', price: 165 }, { label: 'Sundae', price: 185 }] },
+            { id: 'i10', name: 'Strawberry', category: 'Ice Creams', variants: [{ label: 'Regular (100gm)', price: 105 }, { label: 'Large (150gm)', price: 150 }, { label: 'Sundae', price: 170 }] },
+            { id: 'i11', name: 'Californian Pistachio', category: 'Ice Creams', variants: [{ label: 'Regular (100gm)', price: 110 }, { label: 'Large (150gm)', price: 155 }, { label: 'Sundae', price: 175 }] },
+            { id: 'i12', name: 'Creamy Almond', category: 'Ice Creams', variants: [{ label: 'Regular (100gm)', price: 125 }, { label: 'Large (150gm)', price: 175 }, { label: 'Sundae', price: 195 }] },
+            { id: 'i13', name: 'Arabian Kulfi', category: 'Ice Creams', variants: [{ label: 'Regular (100gm)', price: 125 }, { label: 'Large (150gm)', price: 175 }, { label: 'Sundae', price: 195 }] },
+            { id: 'i14', name: 'Afghan Dry Fruits', category: 'Ice Creams', variants: [{ label: 'Regular (100gm)', price: 120 }, { label: 'Large (150gm)', price: 165 }, { label: 'Sundae', price: 185 }] },
+        ];
+
+        // ==========================================
+        // APPLICATION STATE & UTILITIES
+        // ==========================================
+
+        let cart = [];
+        let activeCategory = 'Cakes';
+        let searchTerm = '';
+
+        /**
+         * Generates a dynamic placeholder image URL.
+         */
+        function getImageUrl(item) {
+            const prompt = encodeURIComponent(`${item.name} ${item.category} food, delicious, professional photography, high resolution`);
+            return `https://image.pollinations.ai/prompt/${prompt}?width=800&height=600&nologo=true&seed=${item.id}&model=flux`;
+        }
+
+        /**
+         * Gets the theme properties for a given category.
+         */
+        function getCategoryTheme(categoryName) {
+            let key = categoryName.split(' ')[0];
+            return CATEGORY_THEMES[key] || CATEGORY_THEMES["default"];
+        }
+
+        /**
+         * Renders a single menu item card.
+         */
+        function renderMenuCard(item) {
+            const theme = getCategoryTheme(item.category);
+            const cardId = `card-${item.id}`;
+            const isVariant = item.variants && item.variants.length > 0;
+            const initialPrice = isVariant ? item.variants[0].price : item.price || 0;
+            
+            let variantHtml = '';
+            if (isVariant) {
+                variantHtml = `
+                    <div class="mt-3 mb-3">
+                        <label class="d-block text-muted fw-bold small text-uppercase mb-2" style="font-size: 10px;">Size / Layer</label>
+                        <div class="d-flex flex-wrap gap-2" id="variants-${item.id}">
+                            ${item.variants.map((variant, index) => `
+                                <input type="radio" class="btn-check" name="variant-${item.id}" id="variant-${item.id}-${index}" value="${variant.label}" data-price="${variant.price}" ${index === 0 ? 'checked' : ''} onchange="updateCardPrice('${item.id}', ${variant.price}, '${theme.text}')">
+                                <label class="btn btn-sm btn-outline-secondary fw-medium rounded-pill border-2" for="variant-${item.id}-${index}">${variant.label}</label>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+
+            return `
+                <div class="col">
+                    <div id="${cardId}" class="card h-100 rounded-4 shadow-sm overflow-hidden border-0 hover-shadow" style="transition: all 0.3s; transform: translateY(0);">
+                        <div class="position-relative" style="height: 12rem; background-color: ${theme.light || '#f8f9fa'};">
+                            <img src="${getImageUrl(item)}" class="card-img-top h-100 object-fit-cover" alt="${item.name}" loading="lazy" onerror="this.onerror=null; this.src='https://placehold.co/400x300?text=${encodeURIComponent(item.name)}';">
+                            <div class="position-absolute w-100 h-100 top-0 start-0 bg-dark opacity-25"></div>
+                            
+                            <div class="card-img-overlay-bottom">
+                                <span id="price-${item.id}" class="fs-5 fw-bolder ${getCategoryTheme(item.category).text}">₹${initialPrice}</span>
+                            </div>
+                        </div>
+
+                        <div class="card-body d-flex flex-column p-4">
+                            <h3 class="card-title fw-bold fs-5 text-dark mb-2 fredoka">${item.name}</h3>
+                            
+                            ${isVariant ? variantHtml : `<p class="text-muted small">${item.category}</p><div class="flex-grow-1"></div>`}
+
+                            <button onclick="addItemToCart('${item.id}', event)" class="btn ${theme.btn} fw-bold mt-auto py-2 rounded-3 shadow-sm">
+                                <i class="bi bi-plus me-1"></i> Add to Order
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        // Helper function to update the price display on variant change
+        function updateCardPrice(itemId, price, textClass) {
+            document.getElementById(`price-${itemId}`).innerText = `₹${price}`;
+            const priceElement = document.getElementById(`price-${itemId}`);
+            priceElement.className = priceElement.className.split(' ').filter(c => !c.startsWith('text-theme-')).join(' ');
+            priceElement.classList.add(textClass.trim());
+        }
+
+        // ==========================================
+        // PAGE NAVIGATION LOGIC
+        // ==========================================
+
+        function showMenuPage() {
+            document.getElementById('menu-page-container').classList.remove('d-none');
+            document.getElementById('menu-header').classList.remove('d-none');
+            document.getElementById('desktop-search-container').classList.remove('d-none');
+            document.getElementById('order-page-container').classList.add('d-none');
+            // Re-render categories and menu content
+            renderCategories(); 
+            // Re-show floating button if cart has items
+            updateCartDisplay();
+        }
+
+        function showOrderPage() {
+            document.getElementById('menu-page-container').classList.add('d-none');
+            document.getElementById('menu-header').classList.add('d-none');
+            document.getElementById('desktop-search-container').classList.add('d-none');
+            document.getElementById('order-page-container').classList.remove('d-none');
+            
+            // Hide the floating button on the order page
+            document.getElementById('floating-cart-btn').classList.add('d-none');
+
+            // Render the cart details on the new page
+            renderOrderSummary();
+        }
+
+        // ==========================================
+        // RENDERING LOGIC (MENU)
+        // ==========================================
+
+        function renderCategories() {
+            const container = document.getElementById('category-tabs');
+            container.innerHTML = CATEGORIES.map(cat => {
+                const isActive = cat === activeCategory;
+                const key = cat.split(' ')[0];
+                return `
+                    <button 
+                        onclick="setActiveCategory('${cat}')" 
+                        class="btn btn-sm btn-outline-secondary fw-bold rounded-pill category-btn ${isActive ? `active-${key}` : 'bg-white text-muted shadow-sm'}"
+                        style="${isActive ? 'border-color: transparent;' : ''}"
+                    >
+                        ${cat}
+                    </button>
+                `;
+            }).join('');
+            
+            renderMenu(); 
+        }
+
+        function renderMenu() {
+            const container = document.getElementById('menu-items-container');
+            const titleElement = document.getElementById('menu-title');
+            const noItemsMessage = document.getElementById('no-items-message');
+
+            const filteredItems = MENU_ITEMS.filter(item => {
+                const matchesCategory = item.category === activeCategory;
+                const matchesSearch = item.name.toLowerCase().includes(searchTerm.toLowerCase());
+                
+                if (searchTerm.length > 0) {
+                    return matchesSearch;
+                }
+                return matchesCategory;
+            });
+
+            if (searchTerm.length > 0) {
+                titleElement.innerHTML = `<i class="bi bi-star-fill small text-muted me-2"></i> Search Results: "<span class="${getCategoryTheme(activeCategory).text}">${searchTerm}</span>"`;
+                document.getElementById('category-tabs').classList.add('d-none');
+            } else {
+                titleElement.innerHTML = `<i class="bi bi-star-fill small ${getCategoryTheme(activeCategory).text} me-2"></i> ${activeCategory}`;
+                document.getElementById('category-tabs').classList.remove('d-none');
+            }
+
+            container.innerHTML = filteredItems.map(renderMenuCard).join('');
+
+            if (filteredItems.length === 0) {
+                noItemsMessage.classList.remove('d-none');
+                container.classList.add('d-none');
+            } else {
+                noItemsMessage.classList.add('d-none');
+                container.classList.remove('d-none');
+            }
+        }
+
+        // ==========================================
+        // RENDERING LOGIC (ORDER PAGE)
+        // ==========================================
+
+        function renderOrderSummary() {
+            const listContainer = document.getElementById('order-items-list');
+            const totalAmountElement = document.getElementById('order-total-amount');
+            const itemCountElement = document.getElementById('order-item-count');
+
+            if (cart.length === 0) {
+                listContainer.innerHTML = `
+                    <div class="text-center py-5">
+                        <i class="bi bi-bag-x-fill text-muted mb-3" style="font-size: 3rem;"></i>
+                        <p class="text-muted fs-6 fw-medium">Your cart is empty.</p>
+                        <button type="button" class="btn btn-sm text-whatsapp-dark fw-bold bg-whatsapp-light-subtle rounded-pill mt-2" onclick="showMenuPage()">
+                            Browse Menu
+                        </button>
+                    </div>
+                `;
+                totalAmountElement.innerText = '₹0';
+                itemCountElement.innerText = '0';
+                document.getElementById('checkout-form').classList.add('d-none');
+            } else {
+                let totalAmount = 0;
+                listContainer.innerHTML = cart.map((item, index) => {
+                    const itemTotal = item.price * item.quantity;
+                    totalAmount += itemTotal;
+                    
+                    return `
+                        <div class="d-flex justify-content-between align-items-center bg-white p-3 rounded-3 shadow-sm mb-3 border border-light">
+                            <div class="flex-grow-1">
+                                <h6 class="fw-bold mb-0">${item.name}</h6>
+                                <p class="text-muted small text-uppercase mb-1">${item.selectedVariantLabel}</p>
+                                <span class="fw-bold text-whatsapp-dark">₹${item.price} x ${item.quantity}</span>
+                            </div>
+                            <button onclick="removeItemFromCart(${index}); showOrderPage();" class="btn btn-sm btn-outline-danger border-0 p-2">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </div>
+                    `;
+                }).join('');
+                
+                totalAmountElement.innerText = `₹${totalAmount}`;
+                itemCountElement.innerText = cart.length;
+                document.getElementById('checkout-form').classList.remove('d-none');
+            }
+        }
+
+
+        // ==========================================
+        // HANDLERS (SEARCH & CATEGORY)
+        // ==========================================
+
+        function setActiveCategory(category) {
+            searchTerm = '';
+            activeCategory = category;
+            
+            document.getElementById('desktopSearchInput').value = '';
+            document.getElementById('mobileSearchInput').value = '';
+            document.getElementById('clearDesktopSearchBtn').classList.add('d-none');
+            document.getElementById('clearMobileSearchBtn').classList.add('d-none');
+            
+            renderCategories();
+        }
+
+        function handleSearch(term) {
+            searchTerm = term.trim();
+            document.getElementById('desktopSearchInput').value = searchTerm;
+            document.getElementById('mobileSearchInput').value = searchTerm;
+
+            if (searchTerm.length > 0) {
+                document.getElementById('clearDesktopSearchBtn').classList.remove('d-none');
+                document.getElementById('clearMobileSearchBtn').classList.remove('d-none');
+            } else {
+                document.getElementById('clearDesktopSearchBtn').classList.add('d-none');
+                document.getElementById('clearMobileSearchBtn').classList.add('d-none');
+            }
+
+            renderMenu();
+        }
+
+        function clearSearch() {
+            setActiveCategory('Cakes');
+        }
+
+
+        // ==========================================
+        // CART MODIFICATION LOGIC
+        // ==========================================
+
+        /**
+         * Adds an item to the cart array.
+         */
+        function addItemToCart(itemId, event) {
+            if (event && event.stopPropagation) {
+                event.stopPropagation();
+            }
+
+            const item = MENU_ITEMS.find(i => i.id === itemId);
+            if (!item) return;
+
+            let price = item.price;
+            let label = 'Standard';
+
+            if (item.variants) {
+                const selectedVariantInput = document.querySelector(`input[name="variant-${itemId}"]:checked`);
+                
+                if (!selectedVariantInput) { 
+                    // No variant selected error/message if needed
+                    return; 
+                }
+                
+                label = selectedVariantInput.value;
+                price = parseInt(selectedVariantInput.getAttribute('data-price'));
+            }
+
+            const newItem = {
+                itemId: item.id,
+                name: item.name,
+                selectedVariantLabel: label,
+                price: price,
+                quantity: 1, 
+            };
+
+            cart.push(newItem);
+            updateCartDisplay();
+        }
+
+        /**
+         * Removes an item from the cart by index.
+         */
+        function removeItemFromCart(index) {
+            cart.splice(index, 1);
+            updateCartDisplay();
+        }
+
+        /**
+         * Updates all cart related UI elements (badges, floating button).
+         */
+        function updateCartDisplay() {
+            const totalItems = cart.length;
+
+            const badge = document.getElementById('cartItemCountBadge');
+            const floatingBadge = document.getElementById('floatingCartItemCount');
+            const floatingBtn = document.getElementById('floating-cart-btn');
+            
+            if (totalItems > 0) {
+                badge.textContent = totalItems;
+                badge.hidden = false;
+                floatingBadge.textContent = `${totalItems} Item${totalItems > 1 ? 's' : ''}`;
+                // Only show floating button if we are on the menu page
+                if (!document.getElementById('order-page-container').classList.contains('d-none')) {
+                     floatingBtn.classList.add('d-none');
+                } else {
+                     floatingBtn.classList.remove('d-none');
+                }
+            } else {
+                badge.hidden = true;
+                floatingBtn.classList.add('d-none');
+            }
+        }
+
+        // ==========================================
+        // WHATSAPP CHECKOUT
+        // ==========================================
+
+        document.getElementById('checkout-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            if (cart.length === 0) {
+                alert("Your cart is empty. Please add items before checking out.");
+                return;
+            }
+
+            const name = document.getElementById('userName').value.trim();
+            const contact = document.getElementById('userContact').value.trim();
+            const orderType = document.querySelector('input[name="orderType"]:checked').value;
+            const totalAmount = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+
+            let message = `*New Order Received:*\n`;
+            message += `Name: ${name}\n`;
+            message += `Contact: ${contact}\n`;
+            message += `Order Type: ${orderType}\n`;
+            message += `--------------------------------\n`;
+            message += `*Items:*\n`;
+
+            cart.forEach((item, index) => {
+                const variantText = item.selectedVariantLabel !== 'Standard' ? ` (${item.selectedVariantLabel})` : '';
+                message += `${index + 1}. ${item.name}${variantText}\n`;
+                message += `   Price: ₹${item.price} | Qty: ${item.quantity}\n`;
+            });
+
+            message += `--------------------------------\n`;
+            message += `*Total Amount: ₹${totalAmount}*`;
+
+            const encodedMessage = encodeURIComponent(message);
+            // Replace '916383152819' with your actual WhatsApp business number
+            const whatsappUrl = `https://wa.me/916383152819?text=${encodedMessage}`; 
+
+            window.open(whatsappUrl, '_blank');
+            
+            // Clear cart and show menu after successful order initiation
+            cart = [];
+            showMenuPage(); 
+        });
+
+
+        // ==========================================
+        // INITIALIZATION
+        // ==========================================
+        document.addEventListener('DOMContentLoaded', () => {
+            showMenuPage(); // Start on the Menu page
+        });
+
+    </script>
+</body>
+</html>
